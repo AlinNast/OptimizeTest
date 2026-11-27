@@ -31,6 +31,7 @@ Press `ctrl+shift+B` to build, or just run the `Build project` task.
 Press `F5`, or go to the `Run and Debug` tab, select the `Debug Project` option, and press the "play" button.
 
 VSCode requires the C/C++ extension to be able to use the debugger.
+// Check so far
 
 # Assignment description
 

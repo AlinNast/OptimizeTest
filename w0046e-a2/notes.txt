@@ -1,0 +1,13 @@
+
+// Delets the build
+cd C:\Users\Alin1\Documents\Github\OptimizeTest\w0046e-a2
+Remove-Item -Recurse -Force build\* -Exclude .gitkeep
+
+// generate it
+cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+// Build it 
+cmake --build build --config Debug --target trayracer
+
+// run it
+.\bin\trayracer.exe
