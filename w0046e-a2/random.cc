@@ -1,5 +1,10 @@
 #include "random.h"
 
+
+static unsigned rngX = 123456789;
+static unsigned rngY = 362436069;
+static unsigned rngZ = 521288629;
+static unsigned rngW = 88675123;
 //------------------------------------------------------------------------------
 /**
 	XorShift128 implementation.
@@ -7,18 +12,11 @@
 unsigned
 FastRandom()
 {
-	// These are predefined to give us the largest
-	// possible sequence of random numbers
-    static unsigned x = 123456789;
-    static unsigned y = 362436069;
-    static unsigned z = 521288629;
-    static unsigned w = 88675123;
-    unsigned t;
-    t = x ^ (x << 11);
-    x = y;
-	y = z;
-	z = w;
-    return w = w ^ (w >> 19) ^ (t ^ (t >> 8));
+	unsigned t = rngX ^ (rngX << 11);
+    rngX = rngY;
+    rngY = rngZ;
+    rngZ = rngW;
+    return rngW = rngW ^ (rngW >> 19) ^ (t ^ (t >> 8));
 }
 
 //------------------------------------------------------------------------------
@@ -50,4 +48,13 @@ RandomFloatNTP()
     } r;
     r.i = FastRandom() & 0x007fffff | 0x40000000;
     return r.f - 3.0f;
+}
+
+
+void SeedRandom(unsigned seed)
+{
+    rngX = seed;
+    rngY = 362436069;
+    rngZ = 521288629;
+    rngW = 88675123;
 }

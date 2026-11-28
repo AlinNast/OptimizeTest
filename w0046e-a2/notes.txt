@@ -36,3 +36,11 @@ The idea is that both the test and the current main will use the same logic but 
 and if i break something im not breaking the main project
 
 Mission complete, the test file runts its own main, reads arguments then starts a ray tracer and builds a scene, simulates a camera and prints a center pixel for test
+
+
+
+Devlog 3:
+i have to make a centralized pseudo random thing, looks like there is already a random implemented
+the first thing that i see is that fast random has some hardcoded values as seed
+it also looks like the ray tracer has its on way of getting a random nr
+This wasnt that hard, one function in random and a minimum of things made it work

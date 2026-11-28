@@ -1,5 +1,8 @@
 #pragma once
 
+/// Assigns the seed for the rest of them to use
+void SeedRandom(unsigned seed);
+
 /// Produces an xorshift128 pseudo random number.
 unsigned FastRandom();
 

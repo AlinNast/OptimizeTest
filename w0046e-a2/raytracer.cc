@@ -1,6 +1,7 @@
 #include "raytracer.h"
 #include <random>
 #include <algorithm>
+#include "random.h"
 
 //------------------------------------------------------------------------------
 /**
@@ -21,9 +22,7 @@ Raytracer::Raytracer(unsigned w, unsigned h, std::vector<Color>& frameBuffer, un
 void
 Raytracer::Raytrace()
 {
-    static int leet = 1337;
-    std::mt19937 generator (leet++);
-    std::uniform_real_distribution<float> dis(0.0f, 1.0f);
+   
 
     for (int x = 0; x < this->width; ++x)
     {
@@ -32,8 +31,8 @@ Raytracer::Raytrace()
             Color color;
             for (int i = 0; i < this->rpp; ++i)
             {
-                float u = ((float(x + dis(generator)) * (1.0f / this->width)) * 2.0f) - 1.0f;
-                float v = ((float(y + dis(generator)) * (1.0f / this->height)) * 2.0f) - 1.0f;
+                float u = ((float(x + RandomFloat()) * (1.0f / this->width)) * 2.0f) - 1.0f;
+                float v = ((float(y + RandomFloat()) * (1.0f / this->height)) * 2.0f) - 1.0f;
 
                 vec3 direction = vec3(u, v, -1.0f);
                 direction = transform(direction, this->frustum);

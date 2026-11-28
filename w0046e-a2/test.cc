@@ -4,6 +4,7 @@
 #include <vector>
 #include "raytracer.h"
 #include "scene.h"
+#include "random.h"
 
 /// a struct with the settings and the fellow defaults
 struct TestOptions
@@ -13,6 +14,7 @@ struct TestOptions
     unsigned raysPerPixel = 1;
     unsigned bounces = 5;
     unsigned sphereCount = 36;
+    unsigned seed = 123456789;
     const char* outputFile = nullptr;   // nullptr = don't write an image -- will update later
 };
 
@@ -28,6 +30,7 @@ static void PrintUsage(const char* exe)
     printf("  -b, --bounces <n>    max bounces            (default 5)\n");
     printf("  -s, --spheres <n>    number of spheres      (default 36)\n");
     printf("  -o, --output <file>  write image to file    (default: none)\n");
+    printf("      --seed <n>       random seed            (default 123456789)\n");
     printf("      --help           show this message\n");
 }
 
@@ -82,6 +85,10 @@ static bool ParseArgs(int argc, char** argv, TestOptions& opt)
             if (i + 1 >= argc) { printf("Missing value after %s\n", a); return false; }
             opt.outputFile = argv[++i];
         }
+        else if (!strcmp(a, "--seed"))
+        {
+            if (!ReadUnsigned(argc, argv, i, opt.seed)) return false;
+        }
         else
         {
             if (strcmp(a, "--help") != 0)
@@ -107,6 +114,7 @@ int main(int argc, char** argv)
     // no window, so an array of pixels(with theri colour) of the size set
     std::vector<Color> framebuffer(opt.width * opt.height);
 
+    SeedRandom(opt.seed);
     // build the ray tracer like the other main
     Raytracer rt(opt.width, opt.height, framebuffer, opt.raysPerPixel, opt.bounces);
     BuildScene(rt, opt.sphereCount); // call the thing from my scene file 
