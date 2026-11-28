@@ -32,10 +32,8 @@ SET_PROPERTY(DIRECTORY APPEND PROPERTY COMPILE_DEFINITIONS GLEW_STATIC)
 
 ADD_SUBDIRECTORY(exts)
 
-SET(files
-		main.cc
-		window.h
-		window.cc
+# sources shared by both programs (no window / OpenGL code allowed in here)
+SET(common_files
 		vec3.h
 		color.h
 		mat4.h
@@ -52,8 +50,19 @@ SET(files
 		scene.h
 		scene.cc
 	)
+
+# interactive program
+SET(files
+		main.cc
+		window.h
+		window.cc
+		${common_files}
+	)
 SOURCE_GROUP("trayracer" FILES ${files})
 
 ADD_EXECUTABLE(trayracer ${files})
 ADD_DEPENDENCIES(trayracer glew glfw)
 TARGET_LINK_LIBRARIES(trayracer PUBLIC exts glew glfw ${OPENGL_LIBS})
+
+# command line test: no window, no OpenGL
+ADD_EXECUTABLE(test test.cc ${common_files})

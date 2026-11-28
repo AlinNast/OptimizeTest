@@ -22,8 +22,17 @@ for part one I will break it down in smaller steps
 4 something to count the rays and the time needed to show an image
 5 i need to see if the test makes the same thing as the image ran by me, othersiwe the test aint good
 
-Dev log1:
+Dev log 1:
 
 I made Scene.cc
 that contains the sphere building logic that was in main but just pasted into the build scene function
 The build scene function can recieve a parameter now for the nr of spheres but the projecr is basically exatcly the same
+
+
+Devlog 2:
+
+Due to how complicated this is, in odrder to make the test, i would rather make a seperate file with its on main
+The idea is that both the test and the current main will use the same logic but i can make my test run from cmd 
+and if i break something im not breaking the main project
+
+Mission complete, the test file runts its own main, reads arguments then starts a ray tracer and builds a scene, simulates a camera and prints a center pixel for test
