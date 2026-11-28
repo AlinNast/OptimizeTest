@@ -47,6 +47,8 @@ public:
     unsigned rpp;
     // max number of bounces before termination
     unsigned bounces = 5;
+    // will use for counting the amount of rays created
+    unsigned long long raysTraced = 0;
 
     // width of framebuffer
     const unsigned width;

@@ -59,6 +59,9 @@ Raytracer::Raytrace()
 Color
 Raytracer::TracePath(Ray ray, unsigned n)
 {
+
+    this->raysTraced++; // my code
+
     vec3 hitPoint;
     vec3 hitNormal;
     Object* hitObject = nullptr;

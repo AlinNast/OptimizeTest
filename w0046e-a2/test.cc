@@ -5,6 +5,7 @@
 #include "raytracer.h"
 #include "scene.h"
 #include "random.h"
+#include <chrono>
 
 /// a struct with the settings and the fellow defaults
 struct TestOptions
@@ -131,7 +132,18 @@ int main(int argc, char** argv)
     camera.m32 = 10.0f;
     rt.SetViewMatrix(camera); // looks down -z
 
-    rt.Raytrace();  // the actual render, one frame.
+    // calculates teh delta time between frames
+    auto start = std::chrono::steady_clock::now();
+    rt.Raytrace();                                  // the actual render, one frame.
+    auto end = std::chrono::steady_clock::now();
+    double seconds = std::chrono::duration<double>(end - start).count();
+    double mediumRays = (rt.raysTraced / 1.0e6) / seconds;
+
+    
+    printf("Time:  %.3f s\n", seconds);
+    printf("Rays:  %llu\n", rt.raysTraced);
+    printf("Speed: %.3f MRays/s\n", mediumRays);
+
 
     // only works with small values, big ones freze my pc
     Color center = framebuffer[(opt.height / 2) * opt.width + opt.width / 2]; // the pixel at the center
