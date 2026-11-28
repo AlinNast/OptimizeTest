@@ -16,8 +16,14 @@ cmake --build build --config Debug --target trayracer
 This will be smth like a bit of a jurnal to write that markdown later
 for part one I will break it down in smaller steps
 
-1 the psheres seem to be dependent on main, il have to separate them to make it run on a test.
+1 the spheres seem to be dependent on main, il have to separate them to make it run on a test.
 2 that test needs to run with command lines - idk how but it can be that hard
 3 make a random generator that can be used by everything where its needed
 4 something to count the rays and the time needed to show an image
 5 i need to see if the test makes the same thing as the image ran by me, othersiwe the test aint good
+
+Dev log1:
+
+I made Scene.cc
+that contains the sphere building logic that was in main but just pasted into the build scene function
+The build scene function can recieve a parameter now for the nr of spheres but the projecr is basically exatcly the same

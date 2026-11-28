@@ -49,6 +49,8 @@ SET(files
 		random.cc
 		material.h
 		material.cc
+		scene.h
+		scene.cc
 	)
 SOURCE_GROUP("trayracer" FILES ${files})
 
