@@ -63,11 +63,45 @@ The build succeeded with **0 errors**, **98 warning lines**, out if which **45 d
 | **Total** | **98** | **45** |
 
 
+### Profiling
+
+```
+cmake -S . -B build/profile "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" -DENABLE_PROFILING=ON
+cmake --build build/profile --config Release --target test
+.\build\profile\test.exe -w 150 -h 75 -r 8 -s 64
+```
+
+#### CPU time profile
+
+#### Method
+- **Tool:** Visual Studio 2022 Performance Profiler, **CPU Usage** (sampling profiler), version `<VS version>`.
 
 
+##### Top functions (sorted by self CPU)
 
-Profiling
-CPU time
+| Rank | Function | Total CPU | Self CPU |
+|---|---|---|---|
+| 1 | `Raytracer::Raycast` | 99.04 % | **74.81 %** |
+| 2 | `vec3::UpdateIsNormalizedVariable` | 6.19 % | 6.19 % |
+| 3 | `[External Call] vcruntime140.dll!0x...e4b0` | 6.19 % | 6.19 % |
+| 4 | `[External Call] vcruntime140.dll!0x...e4b3` | 3.37 % | 3.37 % |
+| 5 | `Sphere::Intersect` | 7.78 % | 1.72 % |
+// i dont know what 3 and 4 are, but thats the result
+
+##### Hot path (critical code path)
+
+| Function | Total CPU | Self CPU |
+|---|---|---|
+| `main` | 99.88 % | 0 % |
+| `Raytracer::Raytrace` | 99.88 % | 0.02 % |
+| `Raytracer::TracePath` (first bounce) | 99.55 % | 0.02 % |
+| `Raytracer::Raycast` (first bounce) | 54.75 % | **41.90 %** |
+| `Raytracer::TracePath` (recursion, later bounces) | 44.35 % | 0 % |
+
+inside the raycast function istelf, one line stands out as being used ~47% of time:
+```std::vector<Object*>::iterator it = std::find_if(uniqueObjects.begin(), uniqueObjects.end(),```
+my asumtion is that since it iterates over an array of pointers, it means it might do massive jumps in memory, thus wasting a lot of time
+
 Cache and threads
 Memory leaks
 

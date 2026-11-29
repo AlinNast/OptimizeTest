@@ -72,3 +72,8 @@ I made a separate folder in build where i turn on the flags for the analysis
 i woudnt want the analysis tools to alter the result of the test on the result build basically, 
 there are some analysis tool in vs code alreay, putting them in the make file with the right flag make them work
 i dont know how and why but i guess thats not the scope of what im doing
+now its time to rin the profiler on cpu usage, as a prediction i think the raytacer file
+will produce the hottest funtions, that is update matrices, raytrace, and i think also the random will be called many times
+same as the previous one, o found how to use a profiler on the internet
+i pasted the tool code in the cmakelists, and im making the build for the profiler
+in another folder not to interfere with the others 
