@@ -50,3 +50,21 @@ i just do a delta time on the frame, count the frames with a ++ and print at the
 putting the word optionally in the readme fooled me to thing i dont have to do do it :))
 but yeah, now the image is saved as a ppm with the help of the internet, i need an ai to view it though
 i dont have gimp on my windows
+
+Devlog 4
+
+To start part 2 i will build that report md 
+i believe in this part i dont really optimize the code but implement analysis tools to have a 
+control result for when i actually optimize in part 3
+on the first search it looks like there are a few premade tools that i can use
+
+MSVC Code Analysis (/analyze) for static analysis, built into Visual Studio.
+Visual Studio's CPU Usage profiler for finding the hot functions.
+AMD uProf for cache miss rate and thread utilization.
+A leak checker (CRT debug heap) for memory leaks.
+
+
+Devlog 5
+
+i started to write the main report file, its very intresting, i will keep track of it almost like a scientist, i just hope
+i can follow the amount things that are happening in the project

@@ -178,12 +178,12 @@ int main(int argc, char** argv)
     rt.Raytrace();                                  // the actual render, one frame.
     auto end = std::chrono::steady_clock::now();
     double seconds = std::chrono::duration<double>(end - start).count();
-    double mediumRays = (rt.raysTraced / 1.0e6) / seconds;
+    double MRays = (rt.raysTraced / 1.0e6) / seconds;
 
     
     printf("Time:  %.3f s\n", seconds);
     printf("Rays:  %llu\n", rt.raysTraced);
-    printf("Speed: %.3f MRays/s\n", mediumRays);
+    printf("Speed: %.3f MRays/s\n", MRays);
 
 
     // writes the ppm image if a path exists
@@ -194,9 +194,11 @@ int main(int argc, char** argv)
         printf("Wrote %s\n", opt.outputFile);
     }
 
+    // the sum of the rgb values of all the pixels, something like a fingerprint of the image, if this changes, the image changes
+    double checksum = 0.0;
+    for (const Color& c : framebuffer)
+        checksum += (double)c.r + c.g + c.b;
+    printf("Checksum: %.6f\n", checksum);
 
-    // only works with small values, big ones freze my pc
-    Color center = framebuffer[(opt.height / 2) * opt.width + opt.width / 2]; // the pixel at the center
-    printf("Center pixel: %.3f %.3f %.3f\n", center.r, center.g, center.b);
     return 0;
 }
