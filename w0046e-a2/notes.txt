@@ -44,3 +44,9 @@ i have to make a centralized pseudo random thing, looks like there is already a 
 the first thing that i see is that fast random has some hardcoded values as seed
 it also looks like the ray tracer has its on way of getting a random nr
 This wasnt that hard, one function in random and a minimum of things made it work
+
+also in this struggle i made the print of a frame, i thought its gonna be harder but no
+i just do a delta time on the frame, count the frames with a ++ and print at the end
+putting the word optionally in the readme fooled me to thing i dont have to do do it :))
+but yeah, now the image is saved as a ppm with the help of the internet, i need an ai to view it though
+i dont have gimp on my windows

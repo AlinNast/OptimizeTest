@@ -6,6 +6,10 @@
 #include "scene.h"
 #include "random.h"
 #include <chrono>
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+
 
 /// a struct with the settings and the fellow defaults
 struct TestOptions
@@ -100,6 +104,43 @@ static bool ParseArgs(int argc, char** argv, TestOptions& opt)
     return true;
 }
 
+// Converts a linear colour value (0..1) to a byte (0..255).
+static unsigned char ToByte(float linear)
+{
+    float c = std::min(std::max(linear, 0.0f), 1.0f);   // clamp: values outside 0..1 would wrap around
+    c = std::pow(c, 1.0f / 2.2f);                         // approximate gamma, to match the window
+    return (unsigned char)(c * 255.0f + 0.5f);          // scale to 0..255 and round
+}
+
+
+static bool WritePPM(const char* path, const std::vector<Color>& fb, unsigned w, unsigned h)
+{
+    std::ofstream out(path, std::ios::binary);          
+
+    // check for missing foler 
+    if (!out)
+    {
+        printf("Could not open '%s' for writing\n", path);
+        return false;
+    }
+
+    out << "P6\n" << w << " " << h << "\n255\n";         // header
+
+    std::vector<unsigned char> row(w * 3);
+    for (unsigned y = h; y-- > 0; )                     // y = h-1 down to 0: top row of the image first
+    {
+        for (unsigned x = 0; x < w; x++)
+        {
+            const Color& c = fb[y * w + x];
+            row[x * 3 + 0] = ToByte(c.r);
+            row[x * 3 + 1] = ToByte(c.g);
+            row[x * 3 + 2] = ToByte(c.b);
+        }
+        out.write(reinterpret_cast<const char*>(row.data()), row.size());
+    }
+    return true;
+}
+
 int main(int argc, char** argv)
 {
     TestOptions opt; // create the options
@@ -143,6 +184,15 @@ int main(int argc, char** argv)
     printf("Time:  %.3f s\n", seconds);
     printf("Rays:  %llu\n", rt.raysTraced);
     printf("Speed: %.3f MRays/s\n", mediumRays);
+
+
+    // writes the ppm image if a path exists
+    if (opt.outputFile)
+    {
+        if (!WritePPM(opt.outputFile, framebuffer, opt.width, opt.height))
+            return 1;
+        printf("Wrote %s\n", opt.outputFile);
+    }
 
 
     // only works with small values, big ones freze my pc
