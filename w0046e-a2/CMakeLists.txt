@@ -66,3 +66,9 @@ TARGET_LINK_LIBRARIES(trayracer PUBLIC exts glew glfw ${OPENGL_LIBS})
 
 # command line test: no window, no OpenGL
 ADD_EXECUTABLE(test test.cc ${common_files})
+
+# Static analysis build: cmake ... -DENABLE_ANALYSIS=ON (off by default, normal builds are unaffected)
+OPTION(ENABLE_ANALYSIS "Build the test target with /W4 and /analyze" OFF)
+IF(MSVC AND ENABLE_ANALYSIS)
+    TARGET_COMPILE_OPTIONS(test PRIVATE /W4 /analyze /external:anglebrackets /external:W0)
+ENDIF()

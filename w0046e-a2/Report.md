@@ -36,8 +36,38 @@ The tests are all ran on the release version
 
 
 ## Analysis
-Static analysis
+
+### Static Analysis
+#### Method
+- **Tool:** MSVC compiler warnings at level 4 (`/W4`) and MSVC Code Analysis (`/analyze`), Visual Studio 2022, MSVC 19.38.
+
+
+```
+cmake -S . -B build/analysis "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" -DENABLE_ANALYSIS=ON
+cmake --build build/analysis --config Release --target test --clean-first | Tee-Object -FilePath analysis\w4-analyze.txt
+```
+
+- **Evidence:** `analysis/w4-analyze.txt` (full build log) and `analysis/warnings-unique.txt` (deduplicated warnings).
+
+#### Results
+The build succeeded with **0 errors**, **98 warning lines**, out if which **45 distinct warnings** 
+
+| Code | Raw count in log | Distinct warnings |
+|---|---|---|
+| C4244 | 67 | 24 |
+| C4305 | 12 | 5 |
+| C4456 | 6 | 6 |
+| C6246 | 6 | 6 |
+| C4018 | 3 | 3 |
+| C4100 | 4 | 1 |
+| **Total** | **98** | **45** |
+
+
+
+
+
 Profiling
 CPU time
 Cache and threads
 Memory leaks
+

@@ -68,3 +68,7 @@ Devlog 5
 
 i started to write the main report file, its very intresting, i will keep track of it almost like a scientist, i just hope
 i can follow the amount things that are happening in the project
+I made a separate folder in build where i turn on the flags for the analysis
+i woudnt want the analysis tools to alter the result of the test on the result build basically, 
+there are some analysis tool in vs code alreay, putting them in the make file with the right flag make them work
+i dont know how and why but i guess thats not the scope of what im doing
