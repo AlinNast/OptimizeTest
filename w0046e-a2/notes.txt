@@ -77,3 +77,22 @@ will produce the hottest funtions, that is update matrices, raytrace, and i thin
 same as the previous one, o found how to use a profiler on the internet
 i pasted the tool code in the cmakelists, and im making the build for the profiler
 in another folder not to interfere with the others 
+
+Devlog 6 
+
+in order to check the cache efficiency and threads, i installed wsl on ym machine, and i work on a virtual ubunti thats somehow paralel to my windows
+basically im in the project folder but on a ubuntu, i hope this doesent screw my pc 
+```g++ -O2 -g -std=c++17 test.cc raytracer.cc random.cc material.cc scene.cc -o ~/cg/test```
+this makes a build for ubuntu to run
+ to make it run i 'have' to user ``` ~/cg/test -w 100 -h 50 -r 4 -s 60``` - example
+ the ~/cg/... is very dubious, it is a folder i cannot find, on either real or virtual machine...
+
+ to run an actual test i installd valgrind the command to make it works is:
+ valgrind --tool=cachegrind --cache-sim=yes ~/cg/test -w 100 -h 50 -r 4 -s 60
+
+ As for thread utilisation i belive its something built in to the machine, i didnt install anything, but this command
+ ```  $p = Start-Process .\build\test.exe -ArgumentList "-w 50 -h 25 -r 4 -s 36" -NoNewWindow -Wait -PassThru
+$cpu  = $p.TotalProcessorTime.TotalSeconds
+$wall = ($p.ExitTime - $p.StartTime).TotalSeconds
+"CPU time {0:N2} s | wall {1:N2} s | avg busy threads {2:N2} | machine utilization {3:P1}" -f $cpu, $wall, ($cpu/$wall), ($cpu/($wall*[Environment]::ProcessorCount))```
+makes the actual test on the machine on the release build

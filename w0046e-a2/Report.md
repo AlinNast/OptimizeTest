@@ -102,6 +102,101 @@ inside the raycast function istelf, one line stands out as being used ~47% of ti
 ```std::vector<Object*>::iterator it = std::find_if(uniqueObjects.begin(), uniqueObjects.end(),```
 my asumtion is that since it iterates over an array of pointers, it means it might do massive jumps in memory, thus wasting a lot of time
 
-Cache and threads
-Memory leaks
+### Cache and thread utilization
+
+#### Cache hit/miss rate (Valgrind cachegrind)
+
+**Method**
+- **Tool:** Valgrind cachegrind (`--cache-sim=yes`), run inside WSL2 (Ubuntu) on Windows.
+
+
+**How to read cachegrind output**
+
+| Term | Meaning |
+|---|---|
+| `I refs` | Instructions executed (instruction fetches) |
+| `D refs` | Data accesses, split into reads (`rd`) and writes (`wr`) |
+| `I1` / `D1` | The L1 cache, split into an instruction half and a data half |
+| `LL` (last level) | Cachegrind models two levels: L1 and the last-level cache. On this CPU the last level is the L3; the L2 is not modelled separately |
+| `LL refs` | Accesses that missed in L1 and reached the last-level cache (I1 misses + D1 misses) |
+| `LL misses` | Accesses the last-level cache could not serve; these go to RAM |
+| `LLi` / `LLd` | Last-level misses caused by instruction fetches / by data accesses |
+
+**Results**
+
+| Metric | Small | Medium |
+|---|---|---|
+| Instructions executed (I refs) | 1,258,542,411 | 69,599,683,885 |
+| Data accesses (D refs) | 453,030,017 | 25,117,648,927 |
+| of which reads / writes | 297,473,570 / 155,556,447 | 16,570,320,319 / 8,547,328,608 |
+| Share of writes | 34.3 % | 34.0 % |
+| I1 misses | 18,257 | 329,624 |
+| **I1 miss rate** | 0.0015 % | 0.0005 % |
+| D1 misses | 25,135 | 633,780 |
+| **D1 miss rate** | 0.0055 % | 0.0025 % |
+| **D1 hit rate** | 99.9945 % | 99.9975 % |
+| LL refs (L1 misses reaching L3) | 43,392 | 963,404 |
+| LL misses (go to RAM) | 17,421 | 106,816 |
+| LL misses as % of all memory accesses | 0.0010 % | 0.0001 % |
+| LL misses as % of LL accesses | 40.2 % | 11.1 % |
+
+Cachegrind prints all miss rates as `0.0%`; the percentages above are computed from the raw counts.
+
+**Large setup:** not run under cachegrind. Cachegrind slows the program down by one to two orders of magnitude, and the baseline already takes about 50 s natively on the Large setup, so a cachegrind run was not practical. The Large setup is covered by the thread measurements below.
+
+<details>
+<summary>Raw cachegrind output</summary>
+
+Small:
+```
+==821== I refs:        1,258,542,411
+==821== I1  misses:           18,257
+==821== LLi misses:            2,839
+==821== I1  miss rate:          0.00%
+==821== LLi miss rate:          0.00%
+==821==
+==821== D refs:          453,030,017  (297,473,570 rd   + 155,556,447 wr)
+==821== D1  misses:           25,135  (     17,191 rd   +       7,944 wr)
+==821== LLd misses:           14,582  (      8,024 rd   +       6,558 wr)
+==821== D1  miss rate:           0.0% (        0.0%     +         0.0%  )
+==821== LLd miss rate:           0.0% (        0.0%     +         0.0%  )
+==821==
+==821== LL refs:              43,392  (     35,448 rd   +       7,944 wr)
+==821== LL misses:            17,421  (     10,863 rd   +       6,558 wr)
+==821== LL miss rate:            0.0% (        0.0%     +         0.0%  )
+```
+
+Medium:
+```
+==896== I refs:        69,599,683,885
+==896== I1  misses:           329,624
+==896== LLi misses:             2,844
+==896== I1  miss rate:           0.00%
+==896== LLi miss rate:           0.00%
+==896==
+==896== D refs:        25,117,648,927  (16,570,320,319 rd   + 8,547,328,608 wr)
+==896== D1  misses:           633,780  (       432,206 rd   +       201,574 wr)
+==896== LLd misses:           103,972  (         8,031 rd   +        95,941 wr)
+==896== D1  miss rate:            0.0% (           0.0%     +           0.0%  )
+==896== LLd miss rate:            0.0% (           0.0%     +           0.0%  )
+==896==
+==896== LL refs:              963,404  (       761,830 rd   +       201,574 wr)
+==896== LL misses:            106,816  (        10,875 rd   +        95,941 wr)
+==896== LL miss rate:             0.0% (           0.0%     +           0.0%  )
+```
+</details>
+
+#### Thread utilization
+
+**Method:** the Release build of `test.exe` was run from PowerShell with `Start-Process -Wait -PassThru`. Utilization was computed from the process's total CPU time and wall-clock time:
+- average busy threads = CPU time / wall time
+- machine utilization = CPU time / (wall time x 24 logical processors), Ryzen 9 7900X
+
+| Setup | CPU time | Wall time | Avg busy threads | Machine utilization |
+|---|---|---|---|---|
+| Small | 0.09 s | 0.09 s | 1.00 | 4.2 % |
+| Medium | 4.75 s | 4.77 s | 1.00 | 4.1 % |
+| Large | 50.48 s | 50.56 s | 1.00 | 4.2 % |
+
+
 
