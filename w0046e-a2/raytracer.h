@@ -14,7 +14,13 @@ class Raytracer
 {
 public:
     Raytracer(unsigned w, unsigned h, std::vector<Color>& frameBuffer, unsigned rpp, unsigned bounces);
-    ~Raytracer() { }
+    ~Raytracer() 
+    { 
+        for (Object* obj : this->objects)
+        {
+            delete obj;
+        }
+    }
 
     // start raytracing!
     void Raytrace();

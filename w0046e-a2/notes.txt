@@ -96,3 +96,29 @@ $cpu  = $p.TotalProcessorTime.TotalSeconds
 $wall = ($p.ExitTime - $p.StartTime).TotalSeconds
 "CPU time {0:N2} s | wall {1:N2} s | avg busy threads {2:N2} | machine utilization {3:P1}" -f $cpu, $wall, ($cpu/$wall), ($cpu/($wall*[Environment]::ProcessorCount))```
 makes the actual test on the machine on the release build
+
+Devlog 7
+valgrind can also cehck for memory losses with this command
+``` valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ~/cg/test_memcheck -w 20 -h 10 -r 2 -s 12 2>&1 | tee analysis/memcheck-baseline.txt```
+the output of this is ratehr big but not the complicated, hoever it comes with a summary
+ERROR SUMMARY: 9 errors from 9 contexts (suppressed: 0 from 0)
+so I guess i start with that 
+
+Devlog 8
+First memory leak to fix:
+        Ray* scatteredRay = new Ray(hitObject->ScatterRay(ray, hitPoint, hitNormal));
+        if (n < this->bounces)
+        {
+            return hitObject->GetColor() * this->TracePath(*scatteredRay, n + 1);
+        }
+        delete scatteredRay;
+
+        with 
+        Ray scatteredRay = hitObject->ScatterRay(ray, hitPoint, hitNormal);
+        if (n < this->bounces)
+        {
+            return hitObject->GetColor() * this->TracePath(scatteredRay, n + 1);
+        }
+
+    this way the scattered ray becomes a local variable and it cleans itself up
+    the delete only worked on the last bounce, otherwise the program would return before deleting 

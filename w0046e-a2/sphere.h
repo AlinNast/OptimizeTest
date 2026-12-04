@@ -36,7 +36,7 @@ public:
 
     ~Sphere() override
     {
-    
+        delete material;
     }
 
     Color GetColor()
