@@ -24,12 +24,12 @@ Raytracer::Raytrace()
 {
    
 
-    for (int x = 0; x < this->width; ++x)
+    for (unsigned x = 0; x < this->width; ++x)
     {
-        for (int y = 0; y < this->height; ++y)
+        for (unsigned y = 0; y < this->height; ++y)
         {
             Color color;
-            for (int i = 0; i < this->rpp; ++i)
+            for (unsigned i = 0; i < this->rpp; ++i)
             {
                 float u = ((float(x + RandomFloat()) * (1.0f / this->width)) * 2.0f) - 1.0f;
                 float v = ((float(y + RandomFloat()) * (1.0f / this->height)) * 2.0f) - 1.0f;
@@ -174,7 +174,7 @@ Raytracer::UpdateMatrices()
 Color
 Raytracer::Skybox(vec3 direction)
 {
-    float t = 0.5*(direction.y + 1.0);
-    vec3 vec = vec3(1.0, 1.0, 1.0) * (1.0 - t) + vec3(0.5, 0.7, 1.0) * t;
+    float t = static_cast<float>(0.5 * (direction.y + 1.0));
+    vec3 vec = vec3(1.0, 1.0, 1.0) * static_cast<float>(1.0 - t) + vec3(0.5, 0.7, 1.0) * t;
     return {(float)vec.x, (float)vec.y, (float)vec.z};
 }

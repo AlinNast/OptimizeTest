@@ -52,13 +52,13 @@ BSDF(Material const* const material, Ray ray, vec3 point, vec3 normal)
         {
             outwardNormal = -normal;
             niOverNt = material->refractionIndex;
-            cosine = cosTheta * niOverNt / len(rayDir);
+            cosine = static_cast<float>(cosTheta * niOverNt / len(rayDir));
         }
         else
         {
             outwardNormal = normal;
-            niOverNt = 1.0 / material->refractionIndex;
-            cosine = cosTheta / len(rayDir);
+            niOverNt = static_cast<float>(1.0 / material->refractionIndex);
+            cosine = static_cast<float>(cosTheta / len(rayDir));
         }
 
         if (Refract(normalize(rayDir), outwardNormal, niOverNt, refracted))

@@ -98,11 +98,16 @@ $wall = ($p.ExitTime - $p.StartTime).TotalSeconds
 makes the actual test on the machine on the release build
 
 Devlog 7
+
 valgrind can also cehck for memory losses with this command
 ``` valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ~/cg/test_memcheck -w 20 -h 10 -r 2 -s 12 2>&1 | tee analysis/memcheck-baseline.txt```
 the output of this is ratehr big but not the complicated, hoever it comes with a summary
 ERROR SUMMARY: 9 errors from 9 contexts (suppressed: 0 from 0)
 so I guess i start with that 
+so to not forget the commands
+- wsl in the fodler ``` cd /mnt/c/Users/Alin1/Documents/Github/OptimizeTest/w0046e-a2```
+- # rebuild with the SAME flags as the baseline
+g++ -O0 -g -std=c++17 test.cc raytracer.cc random.cc material.cc scene.cc -o ~/cg/test_memcheck
 
 Devlog 8
 First memory leak to fix:
@@ -122,3 +127,35 @@ First memory leak to fix:
 
     this way the scattered ray becomes a local variable and it cleans itself up
     the delete only worked on the last bounce, otherwise the program would return before deleting 
+after this ifx the 9 memory leaks become 4
+
+Second fix was to add a destructor, in the destructor :))
+    ~Raytracer() 
+    { 
+        for (Object* obj : this->objects)
+        {
+            delete obj;
+        }
+    }
+    ~Sphere() override
+    {
+        delete material;
+    }
+i mean the destructor was empty and it needed the delete
+
+Fix 3 - name is an array, so it needs [] to delete properly
+virtual ~Object()
+    {
+        // clean up name!
+        delete[] name;
+    }
+
+now the memory leaks are fixed, time to run the benchmack test to see if anything changes
+
+
+To fix the errors i start with replacing int with unsigned  in the loop of the raytracer
+then i comment this parameter cause it not used
+ -     virtual Optional<HitResult> Intersect(Ray ray, float /*maxDist*/) { return {}; };
+how on earth is this not an error...
+
+the rest are basically converstion from doubles to floats, so just have to track them down and add a cast

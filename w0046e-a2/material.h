@@ -17,10 +17,10 @@ struct Material
     */
     std::string type = "Lambertian";
     Color color = {0.5f,0.5f,0.5f};
-    float roughness = 0.75;
+    float roughness = 0.75f;
 
     // this is only needed for dielectric materials.
-    float refractionIndex = 1.44;
+    float refractionIndex = 1.44f;
 };
 
 //------------------------------------------------------------------------------

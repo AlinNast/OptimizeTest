@@ -84,9 +84,9 @@ inline mat4
 TBN(vec3 normal)
 {
     mat4 ret;
-    ret.m10 = normal.x;
-    ret.m11 = normal.y;
-    ret.m12 = normal.z;
+    ret.m10 = static_cast<float>(normal.x);
+    ret.m11 = static_cast<float>(normal.y);
+    ret.m12 = static_cast<float>(normal.z);
     ret.m13 = 0.0f;
 
     if (normal.z < -0.999805696f)
@@ -103,17 +103,17 @@ TBN(vec3 normal)
     }
     else
     {
-        float a = 1.0f / (1.0f + normal.z);
-        float b = -normal.x * normal.y * a;
+        float a = static_cast<float>(1.0f / (1.0f + normal.z));
+        float b = -static_cast<float>(normal.x * normal.y * a);
 
-        ret.m00 = 1.0f - normal.x * normal.x * a;
+        ret.m00 = static_cast<float>(1.0f - (normal.x * normal.x * a));
         ret.m01 = b;
-        ret.m02 = -normal.x;
+        ret.m02 = static_cast<float>(-normal.x);
         ret.m03 = 0.0f;
 
         ret.m20 = b;
-        ret.m21 = 1.0f - normal.y * normal.y * a;
-        ret.m22 = normal.y;
+        ret.m21 = static_cast<float>(1.0f - (normal.y * normal.y * a));
+        ret.m22 = static_cast<float>(normal.y);
         ret.m23 = 0.0f;
     }
 
@@ -225,11 +225,11 @@ rotationx(float angle)
 	float s;
 
 	if (angle == 180.0f){
-		result = MPI;
+		result = static_cast<float>(MPI);
 		s = 0;
 	}
 	else{
-		result = (angle*MPI / 180.0f);
+		result = static_cast<float>(angle * MPI / 180.0f);
 		s = sin(result);		
 	}
 
@@ -252,11 +252,11 @@ rotationy(float angle)
 	float s;
 
 	if (angle == 180.0f){
-		result = MPI;
+		result = static_cast<float>(MPI);
 		s = 0;
 	}
 	else{
-		result = (angle*MPI / 180.0f);
+		result = static_cast<float>(angle * MPI / 180.0f);
 		s = sin(result);
 	}
 

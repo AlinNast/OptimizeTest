@@ -135,7 +135,7 @@ inline vec3 add(vec3 a, vec3 b)
 
 inline float dot(vec3 a, vec3 b)
 {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
+    return static_cast<float>(a.x * b.x + a.y * b.y + a.z * b.z);
 }
 
 inline vec3 reflect(vec3 v, vec3 n)
