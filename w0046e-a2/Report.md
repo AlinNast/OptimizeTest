@@ -200,3 +200,54 @@ Medium:
 
 
 
+## Experiment log
+#### Experiment 1:  Cleanup (memory leaks and warnings)
+| | |
+|---|---|
+| **Compared against** | Initial baseline |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | Original code with memory leaks and compiler warnings fixed, no other change |
+
+#### Premise (what I expect to happen)
+
+*I expected the numbers to improve a little after fixing the memory leaks and warnings, it feels like common sense.*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+| Leak: rays | `raytracer.cc` | `new Ray` in `TracePath` replaced by a local variable |
+| Leak: scene | `raytracer.h`, `sphere.h` | destructors now delete the objects and materials they own |
+| Leak: wrong delete | `object.h` | `delete name` → `delete[] name` |
+| Warnings (45 → 0) | several files | unsigned loop counters, unused parameter name, renamed shadowing variables, explicit `float` casts |
+
+
+#### What actually happened
+
+*There is a small change but i would say it negligeble*
+
+
+#### Results: initial test vs Experiment 1
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (initial) | Rays (Exp. 1) | Checksum (initial) | Checksum (Exp. 1) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup | Time initial (s) | Time Exp. 1 (s) | Change | MRays/s initial | MRays/s Exp. 1 |
+|---|--:|--:|--:|--:|--:|
+| Small  | 0.087  | 0.089  | +2.3 % | 0.098 | 0.096 |
+| Medium | 4.729  | 4.689  | −0.8 % | 0.035 | 0.035 |
+| Big    | 50.060 | 50.944 | +1.8 % | 0.035 | 0.034 |
+
+*Change = (Exp. 1 − initial) / initial × 100. Negative means faster.*
+
+#### 5. Conclusion
+
+The memory leaks represent an issue on running multiple frames for a long time, but for a single frame it doesent seem to affect performance that much, and the thread of a data loss between a double and a float doesent stand at least in the scale that i made the experiment.
+
