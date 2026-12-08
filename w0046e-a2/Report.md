@@ -251,3 +251,52 @@ Medium:
 
 The memory leaks represent an issue on running multiple frames for a long time, but for a single frame it doesent seem to affect performance that much, and the thread of a data loss between a double and a float doesent stand at least in the scale that i made the experiment.
 
+
+
+
+#### Experiment 2:  The first delete in the hottest function
+| | |
+|---|---|
+| **Compared against** | Initial baseline |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | i went to the hottest function and try to delete whats bad |
+
+#### Premise (what I expect to happen)
+
+*I expected the numbers to inprove, but i have no reference oh how much that would improve
+ It seems the code is checking if an object is added twice, maybe, i cna make sure tha tnothing is added twice instead*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+| I removed the wole first loop in raycast | Raytracer.cc | uniqueObject is now replaced for world and a whole loop is out |
+
+#### What actually happened
+
+*There is a small change but i would say it negligeble*
+
+
+#### Results: initial test vs Experiment 1
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (initial) | Rays (Exp. 2) | Checksum (initial) | Checksum (Exp. 2) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time initial (s) | Time Exp. 2 (s) | Change    | Speedup | MRays/s initial | MRays/s Exp. 2 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.087  | 0.017 | −80.5 % | 5.1× | 0.098 | 0.517 |
+| Medium | 4.729  | 0.516 | −89.1 % | 9.2× | 0.035 | 0.317 |
+| Big    | 50.060 | 5.497 | −89.0 % | 9.1× | 0.035 | 0.317 |
+
+*Change = (Exp. 2 − initial) / initial × 100. Negative means faster.*
+
+#### 5. Conclusion
+
+i didnt know how much this would increase performance, but turn out its quite significant, removing a loopp in the hottest functin (taht did basically nothing) got a 80-90% increase in time, amazing. i knew loops are costly but this is a lot.

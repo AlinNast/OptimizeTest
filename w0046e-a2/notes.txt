@@ -159,3 +159,30 @@ then i comment this parameter cause it not used
 how on earth is this not an error...
 
 the rest are basically converstion from doubles to floats, so just have to track them down and add a cast
+
+
+dev log 9 
+i went to the hottest function and after staring at it for too long trying to understand what it does, i basically deleted a whole useless loop
+i fell like id rather was dishes do read this kind of code, but it is what is is.
+Note for self later, 
+```
+# rebuild the benchmark from scratch in Release
+cmake --build build --config Release --target test --clean-first
+
+# the three setups from the report
+$benchmarkSetups = @{
+    Small  = '-w 50 -h 25 -r 4 -s 36'
+    Medium = '-w 150 -h 75 -r 8 -s 64'
+    Big    = '-w 400 -h 200 -r 12 -s 64'
+}
+
+# run each setup three times and keep only the lines we care about
+foreach ($setupName in 'Small', 'Medium', 'Big') {
+    Write-Host "== $setupName =="
+    for ($runNumber = 1; $runNumber -le 3; $runNumber++) {
+        .\build\test.exe @($benchmarkSetups[$setupName] -split ' ') | Select-String 'Time|Rays|Checksum'
+    }
+}
+```
+
+its better to run the test in a loop so i can eliminate random cpu missfires
