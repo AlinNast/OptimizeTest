@@ -186,3 +186,10 @@ foreach ($setupName in 'Small', 'Medium', 'Big') {
 ```
 
 its better to run the test in a loop so i can eliminate random cpu missfires
+
+
+
+Dev log 10
+
+after a sanity break im back at it, in the exact same place as before, it took me a while but there is a retarded iteration, while an array has element look at the first one and remove it, htat bad, a simple for each would do
+now lets run the tests and see how it works

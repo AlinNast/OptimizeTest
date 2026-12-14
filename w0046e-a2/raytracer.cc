@@ -116,11 +116,26 @@ Raytracer::Raycast(Ray ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject,
     //     }
     // }
 
-    while (world.size() > 0)
-    {
-        auto objectIt = world.begin();
-        Object* object = *objectIt;
+    // while (world.size() > 0)
+    // {
+    //     auto objectIt = world.begin();
+    //     Object* object = *objectIt;
 
+    //     auto opt = object->Intersect(ray, closestHit.t);
+    //     if (opt.HasValue())
+    //     {
+    //         hit = opt.Get();
+    //         assert(hit.t < closestHit.t);
+    //         closestHit = hit;
+    //         closestHit.object = object;
+    //         isHit = true;
+    //         numHits++;
+    //     }
+    //     world.erase(objectIt);
+    // }
+
+    for (Object* object : world)
+    {
         auto opt = object->Intersect(ray, closestHit.t);
         if (opt.HasValue())
         {
@@ -131,7 +146,6 @@ Raytracer::Raycast(Ray ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject,
             isHit = true;
             numHits++;
         }
-        world.erase(objectIt);
     }
 
     hitPoint = closestHit.p;

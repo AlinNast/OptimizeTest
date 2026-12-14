@@ -274,7 +274,7 @@ The memory leaks represent an issue on running multiple frames for a long time, 
 
 #### What actually happened
 
-*There is a small change but i would say it negligeble*
+*Quite a significat improvement*
 
 
 #### Results: initial test vs Experiment 1
@@ -300,3 +300,50 @@ The memory leaks represent an issue on running multiple frames for a long time, 
 #### 5. Conclusion
 
 i didnt know how much this would increase performance, but turn out its quite significant, removing a loopp in the hottest functin (taht did basically nothing) got a 80-90% increase in time, amazing. i knew loops are costly but this is a lot.
+
+
+
+#### Experiment 3:  An iteration done with while intead of for
+| | |
+|---|---|
+| **Compared against** | Experiment 2 |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | A while loop over an array taht deletes the first element  |
+
+#### Premise (what I expect to happen)
+
+*Since the first one was so significant, i dont think this one would be able to improve it so much, but it still saves some o^2 from the whole algoritm*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+| The iteration that checks ray intersection is doing a while loop that deletes the first element, thats shifting every element every iteration, so a for loop replace that and it should improve performance|
+
+#### What actually happened
+
+*There is a small change but i would say it negligeble*
+
+
+#### Results: initial test vs Experiment 1
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (Exp. 2) | Rays (Exp. 3) | Checksum (Exp. 2) | Checksum (Exp. 3) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time Exp. 2 (s) | Time Exp. 3 (s) | Change    | Speedup | MRays/s Exp. 2 | MRays/s Exp. 3 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.017  | 0.015 | −11.8 % | 1.13× | 0.517 | 0.580 |
+| Medium | 0.516  | 0.445 | −13.8 % | 1.16× | 0.317 | 0.368 |
+| Big    | 5.497 | 4.739 | −13.8 % | 1.16× | 0.317 | 0.368 |
+
+
+#### 5. Conclusion
+
+a way smaller improvement, even though a lot operations were removed it will probably be like this, smaller and smaller improvent every time
