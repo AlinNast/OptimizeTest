@@ -193,3 +193,17 @@ Dev log 10
 
 after a sanity break im back at it, in the exact same place as before, it took me a while but there is a retarded iteration, while an array has element look at the first one and remove it, htat bad, a simple for each would do
 now lets run the tests and see how it works
+ Not a big improvement but its something
+
+Dev log 11
+ running the profiler again i see the hottest function is in vec3, thats updating if the vector is nromalized or if the vector is 0, after some research i found that this is called CACHING
+ acording to the internet:
+Storing a computed answer is called caching. It's useful only when three things are true: the answer is expensive, it's read often, and the underlying data rarely changes. Here it's the opposite:
+
+It's expensive (two square roots), and it's paid on every construction and every copy, which is millions of times.
+It's read almost never.
+x, y and z are public, so the code can change them after construction, and the stored flags can then be wrong.
+
+so lets repalce that
+
+so basically, its stupid to store a bool if the vector is 0 when you can just check if the vector is 0 when you need it

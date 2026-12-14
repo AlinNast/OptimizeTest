@@ -259,7 +259,7 @@ The memory leaks represent an issue on running multiple frames for a long time, 
 |---|---|
 | **Compared against** | Initial baseline |
 | **Build** | Release, MSVC 19.38 |
-| **Code state** | i went to the hottest function and try to delete whats bad |
+| **Code state** | I went to the hottest function and try to delete whats bad |
 
 #### Premise (what I expect to happen)
 
@@ -277,7 +277,7 @@ The memory leaks represent an issue on running multiple frames for a long time, 
 *Quite a significat improvement*
 
 
-#### Results: initial test vs Experiment 1
+#### Results: initial test vs Experiment 2
 
 **Correctness** (must stay identical, otherwise the behaviour changed)
 
@@ -325,7 +325,7 @@ i didnt know how much this would increase performance, but turn out its quite si
 *There is a small change but i would say it negligeble*
 
 
-#### Results: initial test vs Experiment 1
+#### Results: Experiment 2 vs Experiment 3
 
 **Correctness** (must stay identical, otherwise the behaviour changed)
 
@@ -347,3 +347,57 @@ i didnt know how much this would increase performance, but turn out its quite si
 #### 5. Conclusion
 
 a way smaller improvement, even though a lot operations were removed it will probably be like this, smaller and smaller improvent every time
+
+
+
+#### Experiment 4:  The new hottest Function
+| | |
+|---|---|
+| **Compared against** | Experiment 3 |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | Caching if the vector is normal or 0  |
+
+#### Premise (what I expect to happen)
+
+*calculating if the vector is 0 or normal on demand rather than caching, should reduce the cpu time, summed those functions use ~71% of self CPU time, i dont really know how much that would reduce the the frame time but ill see*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+| Vec3.h | Instead of 
+bool IsNormalized()
+    {
+        return this->isNormalized;
+        return len(*this) == 1.0;
+    } 
+    
+where is normalize is computed in the contrsuctor, now it does the comparison when the function is called only|
+
+#### What actually happened
+
+*Its an actual HUGE difference, and the imprevemtn is better thatn my prediction, i guess the bool flags were also ocupying memory in the cache*
+
+
+#### Results: Experiment 3  vs Experiment 4
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (Exp. 3) | Rays (Exp. 4) | Checksum (Exp. 3) | Checksum (Exp. 4) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time Exp. 3 (s) | Time Exp. 4 (s) | Change    | Speedup | MRays/s Exp. 3 | MRays/s Exp. 4 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.015  | 0.003 | −81.3 % | 5.3× | 0.580 | 3.096 |
+| Medium | 0.445  | 0.076 | −82.9 % | 5.9× | 0.368 | 2.151 |
+| Big    | 4.739 | 0.801 | −83.1 % | 5.9× | 0.368 | 2.177 |
+
+
+#### 5. Conclusion
+
+Turn out caching is a double edged sword, acording to the internet is a tool to precompute values in necesarry conditions, but if used badly its going to kill the project
