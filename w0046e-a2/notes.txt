@@ -207,3 +207,27 @@ x, y and z are public, so the code can change them after construction, and the s
 so lets repalce that
 
 so basically, its stupid to store a bool if the vector is 0 when you can just check if the vector is 0 when you need it
+
+
+dev log 12
+
+another day another profiler test
+
+
+    Optional<HitResult> Intersect(Ray ray, float maxDist) override
+    {
+        HitResult hit;
+        vec3 oc = ray.b - this->center;
+        vec3 dir = ray.m;
+        float b = dot(oc, dir);
+    
+        // early out if sphere is "behind" ray
+        if (b > 0)
+            return Optional<HitResult>();
+
+        float a = dot(dir, dir);
+        float c = dot(oc, oc) - this->radius * this->radius;
+        float discriminant = b * b - a * c;
+
+this function inside sphere.h seems to be the new hottest function
+omg i hate abreviations. if i ever do a float a and float b without even commenting what that is i will fire myself...

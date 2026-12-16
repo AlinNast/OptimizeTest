@@ -44,7 +44,8 @@ public:
         return material->color;
     }
 
-    Optional<HitResult> Intersect(Ray ray, float maxDist) override
+    //Optional<HitResult> Intersect(Ray ray, float maxDist) override
+    Optional<HitResult> Intersect(Ray const& ray, float maxDist) override
     {
         HitResult hit;
         vec3 oc = ray.b - this->center;

@@ -401,3 +401,50 @@ where is normalize is computed in the contrsuctor, now it does the comparison wh
 #### 5. Conclusion
 
 Turn out caching is a double edged sword, acording to the internet is a tool to precompute values in necesarry conditions, but if used badly its going to kill the project
+
+
+#### Experiment 5:  Sphere intersection with no comments
+| | |
+|---|---|
+| **Compared against** | Experiment 3 |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | sphere intersection is the new hottest function  |
+
+#### Premise (what I expect to happen)
+
+*The ray is copyed everytime intersection is called, this uses more cache memory, if i pass the reference instead, it should save memory for each time the function is called, acording to the profiler that is a lot of time, i cant predict how much time it will actually save on the experiment, probably not a lot on my 12 core CPU but lets run the test now*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+|instead if copying the ray, send the reference and promise not to change it, this also comes with more moficication where this function is called| Sphere.h | a simple & on the Intersect(Ray ray, float maxDist) - Ray const& plus  virtual Optional<HitResult> Intersect(Ray ray, float /*maxDist*/) { return {}; }; became
+    virtual Optional<HitResult> Intersect(Ray const& /*ray*/, float /*maxDist*/) { return {}; }; in object.h then vec3 PointAt(float t) becomes vec3 PointAt(float t) const, so c++ knows its read only|
+
+#### What actually happened
+
+*The improvement its neither dramatical or negligable, considering my CPU has a lot of cores, this might influence it, it would probably be more significant on a weaker machine*
+
+
+#### Results: Experiment 4  vs Experiment 5
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (Exp. 3) | Rays (Exp. 4) | Checksum (Exp. 3) | Checksum (Exp. 4) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time Exp. 4 (s) | Time Exp. 5 (s) | Change    | Speedup | MRays/s Exp. 4 | MRays/s Exp. 5 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.003  | 0.002 | −14.7 % | 1.17× | 3.096 | 3.631 |
+| Medium | 0.076  | 0.064 | −15.8 % | 1.19× | 2.151 | 2.541 |
+| Big    | 0.801 | 0.682 | −14.9 % | 1.17× | 2.177 |  2.557 |
+
+
+#### 5. Conclusion
+
+The speed is getting better and better, i should probably add some decimals the the future experiments, for this one i used the mrasy to calculate the sppedup cause 1.5x is not accurate. but codewise the lesson here is that, by default everything should be const and passed by ref, unless specifially needed to be othersie
