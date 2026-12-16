@@ -231,3 +231,10 @@ another day another profiler test
 
 this function inside sphere.h seems to be the new hottest function
 omg i hate abreviations. if i ever do a float a and float b without even commenting what that is i will fire myself...
+
+
+dev log 13
+
+easy one, intersect is still the hottest function and thats ok, the second one however,  is raycast that does the same thing. this one has fewer connections so just adding std::vector<Object*> const& world in the caycast h and cpp file solves it
+i also had to increase the decimals on the measurments caus it was getting very fine.
+turns out the strategy of making things constant by default and only change them if needed is a real issue, even "experts" agree, rust seems to be the solution, hopefully during summer i will learn a bit of it

@@ -181,9 +181,9 @@ int main(int argc, char** argv)
     double MRays = (rt.raysTraced / 1.0e6) / seconds;
 
     
-    printf("Time:  %.3f s\n", seconds);
+    printf("Time:  %.6f s\n", seconds);
     printf("Rays:  %llu\n", rt.raysTraced);
-    printf("Speed: %.3f MRays/s\n", MRays);
+    printf("Speed: %.5f MRays/s\n", MRays);
 
 
     // writes the ppm image if a path exists

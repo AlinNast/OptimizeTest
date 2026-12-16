@@ -448,3 +448,49 @@ Turn out caching is a double edged sword, acording to the internet is a tool to 
 #### 5. Conclusion
 
 The speed is getting better and better, i should probably add some decimals the the future experiments, for this one i used the mrasy to calculate the sppedup cause 1.5x is not accurate. but codewise the lesson here is that, by default everything should be const and passed by ref, unless specifially needed to be othersie
+
+
+#### Experiment 6:  Sphere intersection is called on a copy of the world
+| | |
+|---|---|
+| **Compared against** | Experiment 3 |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | sphere intersection is still the hottest function and that seems ok, but the raycast in raytracer has the same thing, copies the whole array"world rather than a reference  |
+
+#### Premise (what I expect to happen)
+
+*if copying a ray was a 15% waste, copiyng the whole wolrd array should be proportional to the size of the aray, but the nrs can only get so small*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+|Basically the same thing as in the Last experiment, but now its std::vector<Object*> const& world instead of just world | raytracer.cc | another simple const& added to the world in raytracer + the corresponding h file|
+
+#### What actually happened
+
+*The improvement its neither dramatical or negligable, considering my CPU has a lot of cores, this might influence it, it would probably be more significant on a weaker machine*
+
+
+#### Results: Experiment 5  vs Experiment 6
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (Exp. 5) | Rays (Exp. 6) | Checksum (Exp. 5) | Checksum (Exp. 6) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time Exp. 4 (s) | Time Exp. 5 (s) | Change    | Speedup | MRays/s Exp. 4 | MRays/s Exp. 5 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.002  | 0.002065 | −14.7 % | 1.17× | 3.631 | 4.14157 |
+| Medium | 0.064  | 0.060586 | −15.8 % | 1.19× | 2.541 | 2.69729 |
+| Big    | 0.682 | 0.642862 | −14.9 % | 1.17× | 2.557 |  2.71223 |
+
+
+#### 5. Conclusion
+
+there is still and improvement, and it proves the point from the previous experiment, make everything const by default, and only change it if needed, same with reference, reference by default unless needed otherwise. it makes me wornder why is c++ working like this and not the otherway, make the actual default const and ref and make me state only if i actually need it otherwise.
