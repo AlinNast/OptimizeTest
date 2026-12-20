@@ -9,7 +9,7 @@
 /**
 */
 Ray
-BSDF(Material const* const material, Ray ray, vec3 point, vec3 normal)
+BSDF(Material const* const material, Ray const& ray, vec3 const& point, vec3 const& normal)
 {
     float cosTheta = -dot(normalize(ray.m), normalize(normal));
 

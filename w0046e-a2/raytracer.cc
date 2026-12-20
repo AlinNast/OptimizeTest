@@ -57,7 +57,7 @@ Raytracer::Raytrace()
  * @parameter n - the current bounce level
 */
 Color
-Raytracer::TracePath(Ray ray, unsigned n)
+Raytracer::TracePath(Ray const& ray, unsigned n)
 {
 
     this->raysTraced++; // my code
@@ -88,7 +88,7 @@ Raytracer::TracePath(Ray ray, unsigned n)
 /**
 */
 bool
-Raytracer::Raycast(Ray ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject, float& distance, std::vector<Object*> const& world)
+Raytracer::Raycast(Ray const& ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject, float& distance, std::vector<Object*> const& world)
 {
     bool isHit = false;
     HitResult closestHit;
@@ -186,7 +186,7 @@ Raytracer::UpdateMatrices()
 /**
 */
 Color
-Raytracer::Skybox(vec3 direction)
+Raytracer::Skybox(vec3 const& direction)
 {
     float t = static_cast<float>(0.5 * (direction.y + 1.0));
     vec3 vec = vec3(1.0, 1.0, 1.0) * static_cast<float>(1.0 - t) + vec3(0.5, 0.7, 1.0) * t;

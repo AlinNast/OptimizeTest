@@ -238,3 +238,9 @@ dev log 13
 easy one, intersect is still the hottest function and thats ok, the second one however,  is raycast that does the same thing. this one has fewer connections so just adding std::vector<Object*> const& world in the caycast h and cpp file solves it
 i also had to increase the decimals on the measurments caus it was getting very fine.
 turns out the strategy of making things constant by default and only change them if needed is a real issue, even "experts" agree, rust seems to be the solution, hopefully during summer i will learn a bit of it
+
+
+Dev log 14
+
+running the profiler again, its still red on the if of the raycast in ray tracer, with the same logic, ill make the ray a reference rather than copy, following the chain of calling, 
+still abreviations everywhere, but i believe i changed it everywhere it was neeeded, now the results themselves are smallar than i expected but it probably makes a difference on many objects an rays 

@@ -453,7 +453,7 @@ The speed is getting better and better, i should probably add some decimals the 
 #### Experiment 6:  Sphere intersection is called on a copy of the world
 | | |
 |---|---|
-| **Compared against** | Experiment 3 |
+| **Compared against** | Experiment 5 |
 | **Build** | Release, MSVC 19.38 |
 | **Code state** | sphere intersection is still the hottest function and that seems ok, but the raycast in raytracer has the same thing, copies the whole array"world rather than a reference  |
 
@@ -494,3 +494,75 @@ The speed is getting better and better, i should probably add some decimals the 
 #### 5. Conclusion
 
 there is still and improvement, and it proves the point from the previous experiment, make everything const by default, and only change it if needed, same with reference, reference by default unless needed otherwise. it makes me wornder why is c++ working like this and not the otherway, make the actual default const and ref and make me state only if i actually need it otherwise.
+
+
+
+#### Experiment 7:  Making the ray a reference all the way
+| | |
+|---|---|
+| **Compared against** | Experiment 6 |
+| **Build** | Release, MSVC 19.38 |
+| **Code state** | the ray was still copyied in `TracePath`, `Raycast`, `ScatterRay`, `BSDF` and `Skybox`  |
+
+#### Premise (what I expect to happen)
+
+*I expect an improvement to the scale of experiment 6, since im doing something similar*
+
+#### What I changed
+
+| Fix | File | Change |
+|---|---|---|
+|I followed the ray thought the calling chain and replaced the basic parameter with const&  | raytracer.h, object.h, sphere.h material.h and their ccs | i replaced ray with const& ray |
+
+#### What actually happened
+
+*The improvement is getting very small, and the variety between tests varries nearly as much as the difference,*
+
+
+#### Results: Experiment 6 vs Experiment 7
+
+**Correctness** (must stay identical, otherwise the behaviour changed)
+
+| Setup | Rays (Exp. 6) | Rays (Exp. 7) | Checksum (Exp. 6) | Checksum (Exp. 7) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time Exp. 6 (s) | Time Exp. 7 (s) | Change | Speedup | MRays/s Exp. 6 | MRays/s Exp. 7 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.002065 | 0.001972 | −4.5 %  | 1.05×  | 4.142 | 4.33729 |
+| Medium | 0.060586 | 0.058354 | −3.7 %   | 1.04×   | 2.69729 | 2.80043 |
+| Big    | 0.642862 | 0.615697 | −4.2 %   | 1.04×   | 2.71223 | 2.83189 |
+
+
+#### 5. Conclusion
+
+The change still happens and likely on big screens with a lot of objects this has a huge relevance in endinge design
+
+
+
+## Final comparison: initial code vs Experiment 7
+**Correctness** (the program still produces exactly the same image)
+
+| Setup | Rays (initial) | Rays (Exp. 7) | Checksum (initial) | Checksum (Exp. 7) | Identical |
+|---|--:|--:|--:|--:|:-:|
+| Small  | 8,554     | 8,554     | 2062.178731   | 2062.178731   | ✅ |
+| Medium | 163,417   | 163,417   | 17611.124653  | 17611.124653  | ✅ |
+| Big    | 1,743,587 | 1,743,587 | 125258.458325 | 125258.458325 | ✅ |
+
+**Performance**
+
+| Setup  | Time initial (s) | Time Exp. 7 (s) | Change | Speedup | MRays/s initial | MRays/s Exp. 7 |
+|--------|--:|--:|--:|--:|--:|--:|
+| Small  | 0.087  | 0.001972 | −97.7 % | 44.1× | 0.098 | 3.964 |
+| Medium | 4.729  | 0.058354 | −98.8 % | 81.0× | 0.035 | 2.800 |
+| Big    | 50.060 | 0.615697 | −98.8 % | 81.3× | 0.035 | 2.832 |
+
+*Change = (new time − old time) / old time × 100
+*Speedup = old time / new time
+
+* bonus in notes.txt i kept something of a informal jurnal of the proecess
+

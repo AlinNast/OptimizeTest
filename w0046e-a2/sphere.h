@@ -91,7 +91,7 @@ public:
         return Optional<HitResult>();
     }
 
-    Ray ScatterRay(Ray ray, vec3 point, vec3 normal) override
+    Ray ScatterRay(Ray const& ray, vec3 const& point, vec3 const& normal) override
     {
         return BSDF(this->material, ray, point, normal);
     }

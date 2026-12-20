@@ -29,7 +29,7 @@ public:
     void AddObject(Object* obj);
 
     // single raycast, find object
-    static bool Raycast(Ray ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject, float& distance, std::vector<Object*> const& objects);
+    static bool Raycast(Ray const& ray, vec3& hitPoint, vec3& hitNormal, Object*& hitObject, float& distance, std::vector<Object*> const& objects);
 
     // set camera matrix
     void SetViewMatrix(mat4 val);
@@ -42,10 +42,10 @@ public:
 
     // trace a path and return intersection color
     // n is bounce depth
-    Color TracePath(Ray ray, unsigned n);
+    Color TracePath(Ray const& ray, unsigned n);
 
     // get the color of the skybox in a direction
-    Color Skybox(vec3 direction);
+    Color Skybox(vec3 const& direction);
 
     std::vector<Color>& frameBuffer;
     

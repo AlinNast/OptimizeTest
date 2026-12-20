@@ -104,7 +104,7 @@ public:
 
     virtual Optional<HitResult> Intersect(Ray const& /*ray*/, float /*maxDist*/) { return {}; };
     virtual Color GetColor() = 0;
-    virtual Ray ScatterRay(Ray ray, vec3 point, vec3 normal) { return Ray({ 0,0,0 }, {1,1,1}); };
+    virtual Ray ScatterRay(Ray const& /*ray*/, vec3 const& /*point*/, vec3 const& /*normal*/) { return Ray({ 0,0,0 }, {1,1,1}); };
     std::string GetName() { return std::string((const char*)name); }
     unsigned long long GetId() { return this->id; }
 
